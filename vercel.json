@@ -3,5 +3,17 @@
   "framework": null,
   "buildCommand": null,
   "outputDirectory": "web",
-  "cleanUrls": true
+  "cleanUrls": true,
+  "redirects": [
+    {
+      "source": "/duck-cell",
+      "destination": "https://ah-workflow-duckcell.vercel.app/duck-cell",
+      "permanent": false
+    },
+    {
+      "source": "/duck-orders",
+      "destination": "https://ah-workflow-duckcell.vercel.app/duck-orders",
+      "permanent": false
+    }
+  ]
 }

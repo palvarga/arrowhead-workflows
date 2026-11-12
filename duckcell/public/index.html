@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Duck Cell</title>
+<style>
+  :root { --bg:#f7f8fa; --fg:#1b2430; --muted:#5b6675; --card:#fff; --line:#d9dee5; --accent:#1d5fd1; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#12161c; --fg:#e8ecf1; --muted:#9aa5b4; --card:#1a2028; --line:#2c3541; --accent:#6ea0ff; }
+  }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif; }
+  main { max-width:720px; margin:0 auto; padding:48px 16px; }
+  h1 { font-size:1.8rem; margin:0 0 8px; }
+  p { color:var(--muted); margin:0 0 24px; }
+  a.card { display:block; background:var(--card); border:1px solid var(--line); border-radius:10px;
+           padding:16px 20px; margin-bottom:12px; text-decoration:none; color:inherit; }
+  a.card:hover { border-color:var(--accent); }
+  a.card b { display:block; color:var(--accent); margin-bottom:4px; }
+  a.card span { color:var(--muted); font-size:.95rem; }
+  footer { margin-top:32px; font-size:.9rem; color:var(--muted); }
+  footer a { color:var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Duck Cell</h1>
+  <p>Interactive simulations of the rubber-duck production cell of the TDK 2026 report <i>Intent-Driven Workflow Generation for Dynamically Reconfigurable Manufacturing Systems</i> (Anna Gavrilova, BME): fourteen workstations, Arrowhead Choreographer plans compiled from operator intents, static validation, a digital-twin dry run and the benchmark oracle.</p>
+  <a class="card" href="duck-cell"><b>Duck cell: intent to plan on fourteen workstations</b><span>All twelve expert scenarios (tool wear, trays, pallets, AMR trips, drone battery, paint filter, gantry, cure windows, serials, and three negative tests): reference and trap plans through static validation, a digital-twin dry run and the benchmark oracle, plus where each of the 43 traps is caught.</span></a>
+  <a class="card" href="duck-orders"><b>Duck cell orders: plans across stations and sessions</b><span>An order across six stations as a plan of several Actions with material flow, two concurrent orders sharing the AMR through a lease, and an order resumed from the state the cell reports.</span></a>
+  <footer>Author: Anna Gavrilova. Source: <a href="https://github.com/palvarga/arrowhead-workflows/tree/main/duckcell">github.com/palvarga/arrowhead-workflows</a> (folder <code>duckcell/</code>). Other Arrowhead Workflow examples: <a href="https://arrowhead-workflows.vercel.app/">arrowhead-workflows.vercel.app</a></footer>
+</main>
+</body>
+</html>

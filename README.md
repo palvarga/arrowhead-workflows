@@ -16,6 +16,7 @@ providers with the Executor as requester.
 | `forklift/` | Plan, plant, Executors, tool lease, setup script and offline dry run for Sec. 8 |
 | `web/intent.html` | Intent to Recipe: runs of the intent pipeline on the forklift example, round by round |
 | `intent/` | Intent-to-Recipe pipeline for the forklift example (Translator, Validator, Compiler), Worked Example II of the intent paper |
+| `duckcell/` | Duck Cell pages of the TDK 2026 report (A. Gavrilova), deployed separately as [ah-workflow-duckcell.vercel.app](https://ah-workflow-duckcell.vercel.app); see `duckcell/README.md` |
 
 ## The web pages
 
