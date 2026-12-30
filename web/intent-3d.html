@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Intent-based Arrowhead Workflow: shared-tool tightening in 3D</title>
+<meta name="claude:search" content="An animated 3D illustration of a forklift assembly plant where three lines share one nutrunner. It plays a timeline in which a plain-language intent becomes a validated Recipe and the Arrowhead Workflow Choreographer runs its Steps: reserve, program, AGV transport, configure, tighten, evaluate, record, return and release. Low-poly factory scene with floating labels, a recipe progress panel and captions; play, pause, scrub and free-camera controls.">
+<style>
+:root{--ink:#1c2225;--muted:#5b6569;--panel:rgba(248,249,245,.92);--line:#c7cdc8;--run:#e8890c;--done:#2f8f5b;--steel:#2d6f9e}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#dfe3dd;font-family:"Inter","Segoe UI",system-ui,sans-serif;color:var(--ink)}
+#stage{position:fixed;inset:0}
+canvas{display:block}
+#ui{position:fixed;inset:0;pointer-events:none}
+.title{position:absolute;left:2.2vw;top:2.4vh;max-width:46vw}
+.title .k{font:600 1.05vw/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;color:var(--steel);text-transform:uppercase}
+.title h1{margin:.35vh 0 0;font-size:2.05vw;line-height:1.15;font-weight:700}
+.recipe{position:absolute;right:1.8vw;top:2.4vh;width:21vw;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:1.2vw 1.2vw .9vw;transition:opacity .3s}
+.recipe h2{margin:0 0 .2vw;font-size:1.02vw;font-weight:700}
+.recipe .sub{font:.72vw/1.3 ui-monospace,Menlo,Consolas,monospace;color:var(--muted);margin-bottom:.6vw}
+.act{font:600 .74vw/1 ui-monospace,Menlo,Consolas,monospace;color:var(--muted);letter-spacing:.03em;margin:.7vw 0 .3vw}
+.st{display:grid;grid-template-columns:1.25vw 3.6vw 1fr;align-items:center;gap:.45vw;font-size:.86vw;padding:.26vw .3vw;border-radius:4px}
+.st .d{width:.9vw;height:.9vw;border-radius:50%;border:2px solid #9aa3a6}
+.st code{font:600 .8vw/1 ui-monospace,Menlo,Consolas,monospace}
+.st .s{color:var(--muted);font:.74vw/1.2 ui-monospace,Menlo,Consolas,monospace}
+.st.run{background:rgba(232,137,12,.13)}
+.st.run .d{border-color:var(--run);background:var(--run);box-shadow:0 0 0 .3vw rgba(232,137,12,.25)}
+.st.done .d{border-color:var(--done);background:var(--done)}
+.st.done .s,.st.done code{color:var(--done)}
+.caption{position:absolute;left:50%;bottom:4.2vh;transform:translateX(-50%);max-width:62vw;text-align:center;background:rgba(28,34,37,.86);color:#f2f4f1;padding:.9vw 1.5vw;border-radius:6px;font-size:1.22vw;line-height:1.35;transition:opacity .35s}
+.caption b{color:#ffc14d;font-weight:600}
+.intent{position:absolute;right:1.8vw;top:15vh;width:31vw;background:#fff;border:1px solid var(--line);border-left:.45vw solid var(--steel);border-radius:6px;padding:1.1vw 1.3vw;transition:opacity .4s,transform .4s}
+.intent .k{font:600 .78vw/1 ui-monospace,Menlo,Consolas,monospace;color:var(--steel);letter-spacing:.06em;text-transform:uppercase;margin-bottom:.5vw}
+.intent p{margin:0;font-size:1.22vw;line-height:1.4}
+.pipe{position:absolute;right:1.8vw;top:41vh;width:31vw;display:grid;gap:.5vw;transition:opacity .4s}
+.pipe .p{display:grid;grid-template-columns:1.6vw 1fr;gap:.6vw;align-items:center;background:#fff;border:1px solid var(--line);border-radius:5px;padding:.6vw .8vw;font-size:.95vw;color:#a3abad;transition:color .3s}
+.pipe .p.on{color:var(--ink)}
+.pipe .p small{color:inherit!important;opacity:.8}
+.pipe .p .i{width:1.4vw;height:1.4vw;border-radius:50%;background:#9aa3a6;color:#fff;font:700 .8vw/1.4vw system-ui;text-align:center}
+.pipe .p.on .i{background:var(--done)}
+.pipe .p small{display:block;color:var(--muted);font:.74vw/1.3 ui-monospace,Menlo,Consolas,monospace}
+#ctl{position:fixed;left:50%;bottom:.8vh;transform:translateX(-50%);display:flex;gap:8px;align-items:center;background:rgba(248,249,245,.95);border:1px solid var(--line);border-radius:6px;padding:6px 10px;font-size:13px;pointer-events:auto}
+#ctl button{white-space:nowrap;font:600 13px system-ui;border:1px solid var(--line);background:#fff;border-radius:4px;padding:5px 10px;cursor:pointer}
+#ctl input[type=range]{width:min(40vw,420px)}
+#ctl .t{font:12px ui-monospace,Menlo,monospace;min-width:4.5em;text-align:right}
+body.capture #ctl{display:none}
+body.framed .caption{bottom:64px;font-size:1.5vw}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+body.capture *{transition:none!important}
+@media (max-width:820px){
+ .title h1{font-size:4.2vw}.title .k{font-size:2.4vw}
+ .recipe{width:44vw;padding:2vw;top:auto;bottom:12vh;right:2vw}.recipe h2{font-size:2.6vw}.recipe .sub,.act{font-size:1.8vw}
+ .st{grid-template-columns:2.6vw 9vw 1fr;font-size:2.2vw}.st code{font-size:2vw}.st .s{font-size:1.9vw}.st .d{width:2vw;height:2vw}
+ .caption{font-size:3vw;max-width:92vw;bottom:auto;top:13vh}
+ .intent{width:60vw;top:22vh}.intent p{font-size:2.8vw}.intent .k{font-size:2vw}
+ .pipe{width:60vw;top:48vh}.pipe .p{font-size:2.4vw;grid-template-columns:3.4vw 1fr}.pipe .p .i{width:3vw;height:3vw;font-size:1.8vw;line-height:3vw}.pipe .p small{font-size:1.8vw}
+}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="stage"></div>
+<div id="ui">
+  <div class="title"><div class="k">Eclipse Arrowhead · Workflow Choreography</div><h1>From intent to Recipe: shared-tool tightening on a forklift line</h1></div>
+  <div class="intent" id="intent"><div class="k">Intent · line controller 2</div><p>“Line 2 needs the variant fasteners tightened with the shared nutrunner. Return the tool afterwards so that the other lines are not blocked.”</p></div>
+  <div class="pipe" id="pipe">
+    <div class="p" data-i="0"><span class="i">1</span><div>Translator (LLM)<small>intent → interpreted intent + draft Recipe</small></div></div>
+    <div class="p" data-i="1"><span class="i">2</span><div>Recipe Validator, deterministic<small>rules I1–I2, V1–V9 · accept</small></div></div>
+    <div class="p" data-i="2"><span class="i">3</span><div>Compiler → Choreographer plan<small>3 Actions · 9 Steps · forklift/plan.json</small></div></div>
+  </div>
+  <div class="recipe" id="recipe">
+    <h2>Recipe W · shared-tool-tightening</h2>
+    <div class="sub">Session L2 · ρ = (NR7, line 2, st2, F30, crib)</div>
+    <div id="steps"></div>
+  </div>
+  <div class="caption" id="cap"></div>
+</div>
+<div id="ctl"><a id="back" href="intent" style="font:600 13px system-ui;color:#2d6f9e;text-decoration:none;margin-right:4px">← Intent to Recipe</a><button id="play">Pause</button><input id="scrub" type="range" min="0" max="58" step="0.01" value="0"><span class="t" id="tt">0.0 s</span><button id="free">Free camera</button></div>
+
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+
+const CAPTURE = new URLSearchParams(location.search).has('capture');
+if (CAPTURE) document.body.classList.add('capture');
+if (window.top !== window) { document.getElementById('back').style.display='none'; if (!CAPTURE) document.body.classList.add('framed'); }
+const DUR = 58;
+
+/* ---------- renderer, scene ---------- */
+const stage = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({antialias:true, preserveDrawingBuffer:CAPTURE});
+renderer.setPixelRatio(CAPTURE ? 1 : Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+stage.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xdfe3dd);
+scene.fog = new THREE.Fog(0xdfe3dd, 55, 110);
+const camera = new THREE.PerspectiveCamera(38, 16/9, 0.1, 300);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enabled = false; controls.enableDamping = true;
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0xb9c0b6, 1.15));
+const sun = new THREE.DirectionalLight(0xffffff, 1.6);
+sun.position.set(-14, 28, 18); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, {left:-30, right:30, top:24, bottom:-24, near:1, far:80});
+sun.shadow.bias = -0.0005;
+scene.add(sun);
+
+/* ---------- helpers ---------- */
+const M = (c, o={}) => new THREE.MeshStandardMaterial({color:c, roughness:.7, metalness:.05, ...o});
+function box(w,h,d,mat,x=0,y=0,z=0,parent=scene){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;parent.add(m);return m}
+function cyl(rt,rb,h,mat,x=0,y=0,z=0,parent=scene,seg=20){const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg),mat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;parent.add(m);return m}
+function label(text, {size=0.55, color='#1c2225', bg='rgba(255,255,255,.93)', border='#c7cdc8', sub=null, mono=false}={}){
+  const pad=24, fs=56, sfs=38;
+  const c=document.createElement('canvas'), g=c.getContext('2d');
+  const font=(mono?'600 ':'700 ')+fs+'px '+(mono?'ui-monospace,Menlo,Consolas,monospace':'Inter,Segoe UI,system-ui,sans-serif');
+  const sfont='500 '+sfs+'px ui-monospace,Menlo,Consolas,monospace';
+  g.font=font; let w=g.measureText(text).width; if(sub){g.font=sfont; w=Math.max(w,g.measureText(sub).width)}
+  c.width=Math.ceil(w+pad*2); c.height=sub?fs+sfs+pad*2+10:fs+pad*2;
+  g.fillStyle=bg; g.strokeStyle=border; g.lineWidth=4;
+  g.beginPath(); g.roundRect(2,2,c.width-4,c.height-4,14); g.fill(); g.stroke();
+  g.fillStyle=color; g.font=font; g.textBaseline='top'; g.fillText(text,pad,pad);
+  if(sub){g.fillStyle='#5b6569'; g.font=sfont; g.fillText(sub,pad,pad+fs+10)}
+  const tex=new THREE.CanvasTexture(c); tex.colorSpace=THREE.SRGBColorSpace; tex.anisotropy=4;
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,depthWrite:false,depthTest:false,transparent:true,sizeAttenuation:false}));
+  const h=size*0.04*(c.height/(fs+pad*2)); sp.scale.set(h*c.width/c.height,h,1); sp.renderOrder=10;
+  sp.userData={canvas:c,g,text,sub,size,opts:arguments[1]}; return sp;
+}
+function relabel(sp, text, opts){ const n=label(text, opts); sp.material.map.dispose(); sp.material.map=n.material.map; sp.scale.copy(n.scale); n.material.dispose(); sp.userData.text=text; }
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const ss=(a,b,t)=>{const x=clamp((t-a)/(b-a));return x*x*(3-2*x)};
+const lerp=(a,b,x)=>a+(b-a)*x;
+const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+
+/* ---------- floor ---------- */
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(140,100),M(0xcfd4cc,{roughness:.95}));
+floor.rotation.x=-Math.PI/2; floor.receiveShadow=true; scene.add(floor);
+const grid=new THREE.GridHelper(140,70,0xb7beb5,0xc2c8bf); grid.position.y=0.01; scene.add(grid);
+const yellow=M(0xf2b705,{roughness:.6});
+function stripe(x1,z1,x2,z2,w=0.18){const dx=x2-x1,dz=z2-z1,L=Math.hypot(dx,dz);const m=box(L,0.02,w,yellow,(x1+x2)/2,0.02,(z1+z2)/2);m.rotation.y=-Math.atan2(dz,dx);m.castShadow=false;return m}
+
+/* ---------- layout ---------- */
+const LINES=[{k:1,z:-8,variant:'F25'},{k:2,z:0,variant:'F30'},{k:3,z:8,variant:'F35'}];
+const ST_X=-2;                 // station x on every line
+const CRIB=V(-21,0,0);
+const AISLE_X=-12;
+
+// AGV lane markings
+stripe(CRIB.x+3,-0.8,AISLE_X+0.8,-0.8); stripe(CRIB.x+3,0.8,AISLE_X-0.8,0.8);
+stripe(AISLE_X-0.8,0.8,AISLE_X-0.8,10.5); stripe(AISLE_X+0.8,-0.8,AISLE_X+0.8,-10.5);
+stripe(AISLE_X-0.8,-0.8,AISLE_X-0.8,-10.5); stripe(AISLE_X+0.8,0.8,AISLE_X+0.8,2.2);
+for(const L of LINES){ stripe(AISLE_X+0.8,L.z+3.2,ST_X+2,L.z+3.2,0.12); stripe(AISLE_X+0.8,L.z+1.9,ST_X+2,L.z+1.9,0.12); }
+
+/* ---------- assembly lines with forklift chassis ---------- */
+const steel=M(0x7b868b,{metalness:.5,roughness:.45}), dark=M(0x2b3134,{roughness:.6}), belt=M(0x3a4246,{roughness:.9});
+const orange=M(0xf08a24,{roughness:.55}), black=M(0x1d2123,{roughness:.8});
+const lines={};
+function forklift(parent){
+  const g=new THREE.Group(); parent.add(g);
+  box(2.6,0.7,1.5,orange,0,0.55,0,g);                 // chassis
+  box(0.9,1.0,1.5,orange,-1.05,1.05,0,g);             // counterweight
+  const plate=box(1.5,0.08,1.3,M(0xd8dcd6,{metalness:.3,roughness:.4}),0.35,0.94,0,g); // top plate with fasteners
+  for(const z of [-.6,.6]){box(0.12,2.6,0.12,steel,1.42,1.6,z*0.8,g)}   // mast
+  for(const z of [-.32,.32]){box(1.1,0.07,0.16,steel,2.0,0.32,z,g)}      // forks
+  for(const [x,z] of [[-0.85,-0.78],[-0.85,0.78],[0.9,-0.78],[0.9,0.78]]){const w=cyl(0.36,0.36,0.3,black,x,0.36,z,g);w.rotation.x=Math.PI/2}
+  const bolts=[];
+  for(let i=0;i<8;i++){const x=-0.25+(i%4)*0.4, z=(i<4?-0.38:0.38); const b=cyl(0.075,0.075,0.12,M(0x8e979b,{metalness:.6,roughness:.35}),x,1.03,z,g,12); bolts.push(b)}
+  return {g,bolts,plate};
+}
+for(const L of LINES){
+  const z=L.z;
+  // conveyor
+  box(26,0.55,2.6,dark,4,0.28,z); box(26,0.06,2.3,belt,4,0.58,z);
+  for(let x=-8.5;x<=16.5;x+=1.4){cyl(0.08,0.08,2.4,steel,x,0.6,z).rotation.x=Math.PI/2}
+  for(const xx of [-8.6,16.6]) box(0.2,0.7,2.8,steel,xx,0.35,z);
+  // chassis at station and upstream/downstream
+  const main=forklift(scene); main.g.position.set(ST_X,0.6,z);
+  const up=forklift(scene); up.g.position.set(ST_X-5.6,0.6,z);
+  const dn=forklift(scene); dn.g.position.set(ST_X+6,0.6,z);
+  for(const b of dn.bolts) b.material=M(0x3aa36b,{metalness:.4,roughness:.4});
+  // station frame (gantry) for the tool
+  const gm=M(0x2d6f9e,{metalness:.3,roughness:.5});
+  for(const [dx,dz] of [[-1.6,-1.9],[-1.6,1.9],[1.9,-1.9],[1.9,1.9]]) box(0.16,4.2,0.16,gm,ST_X+dx,2.1,z+dz);
+  box(3.66,0.16,0.16,gm,ST_X+0.15,4.2,z-1.9); box(3.66,0.16,0.16,gm,ST_X+0.15,4.2,z+1.9);
+  const rail=box(0.16,0.16,3.96,gm,ST_X+0.15,4.2,z);
+  // line controller cabinet + lamp
+  box(0.8,1.6,0.6,M(0xe6e8e3),ST_X-3.4,0.8,z-2.4);
+  const lamp=new THREE.Mesh(new THREE.SphereGeometry(0.22,20,14),new THREE.MeshStandardMaterial({color:0x9aa3a6,emissive:0x000000}));
+  lamp.position.set(ST_X-3.4,1.85,z-2.4); scene.add(lamp);
+  const tag=label('Line '+L.k+' · '+L.variant,{size:0.62,sub:'linecontroller'+L.k+' · station st'+L.k});
+  tag.position.set(ST_X-0.2,5.5,z); scene.add(tag);
+  const badge=label('idle',{size:0.46,mono:true}); badge.position.copy(tag.position); badge.center.set(0.5,2.35); scene.add(badge);
+  lines[L.k]={...L,main,lamp,badge,rail};
+}
+
+/* ---------- tool crib ---------- */
+const cribG=new THREE.Group(); cribG.position.copy(CRIB); scene.add(cribG);
+box(5,0.12,5.2,M(0xbfc5bc),0,0.06,0,cribG);
+const cage=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(5,3.2,5.2)),new THREE.LineBasicMaterial({color:0x4b5558}));
+cage.position.y=1.66; cribG.add(cage);
+const mesh=new THREE.Mesh(new THREE.BoxGeometry(5,3.2,5.2),new THREE.MeshStandardMaterial({color:0x9aa3a6,transparent:true,opacity:.12,side:THREE.DoubleSide,depthWrite:false}));
+mesh.position.y=1.66; cribG.add(mesh);
+box(1.2,1.1,3.6,M(0x8a6f4e),-1.6,0.6,0,cribG);             // shelf
+for(let i=0;i<3;i++) box(0.5,0.4,0.6,M([0xc94f3d,0x3b7dd8,0x3aa36b][i]),-1.6,1.35,-1.1+i*1.1,cribG);
+const cribLamp=new THREE.Mesh(new THREE.SphereGeometry(0.26,20,14),new THREE.MeshStandardMaterial({color:0x9aa3a6}));
+cribLamp.position.set(2.2,3.6,-2.3); cribG.add(cribLamp);
+const cribTag=label('Tool crib',{size:0.66,sub:'toolcrib · reserve / renew / release'}); cribTag.position.set(0,4.6,0); cribG.add(cribTag);
+const leaseTag=label('NR7 free',{size:0.5,mono:true}); leaseTag.position.set(0,4.6,0); leaseTag.center.set(0.5,2.3); cribG.add(leaseTag);
+const pad=box(1.4,0.7,1.4,M(0x5b6569),0.9,0.35,0,cribG); // tool stand
+
+/* ---------- shared nutrunner NR7 ---------- */
+const tool=new THREE.Group(); scene.add(tool);
+const tbody=M(0x2d6f9e,{metalness:.35,roughness:.35});
+const bodyC=cyl(0.2,0.2,1.15,tbody,0,0.25,0,tool); // vertical spindle body (angle-head style)
+cyl(0.24,0.24,0.32,M(0x1d2123),0,0.95,0,tool);
+const handle=box(0.9,0.2,0.22,M(0x1d2123),0.5,0.85,0,tool);
+const socket=cyl(0.1,0.08,0.35,steel,0,-0.48,0,tool);
+const ring=new THREE.Mesh(new THREE.TorusGeometry(0.34,0.05,10,32),new THREE.MeshStandardMaterial({color:0x5bd1ff,emissive:0x2aa8e0,emissiveIntensity:0}));
+ring.rotation.x=Math.PI/2; ring.position.y=0.55; tool.add(ring);
+const toolTag=label('NR7 · shared nutrunner',{size:0.42}); toolTag.position.set(0,1.0,0); toolTag.center.set(-0.12,0.5); tool.add(toolTag);
+const torqueTag=label('— N·m',{size:0.42,mono:true,bg:'rgba(28,34,37,.9)',color:'#ffc14d',border:'#1c2225'});
+torqueTag.position.set(0,0.2,0); torqueTag.center.set(-0.12,0.5); torqueTag.visible=false; tool.add(torqueTag);
+
+/* ---------- AGV ---------- */
+const agv=new THREE.Group(); scene.add(agv);
+box(1.9,0.42,1.3,M(0xf2b705,{roughness:.5}),0,0.33,0,agv);
+box(1.7,0.06,1.1,M(0x2b3134),0,0.57,0,agv);
+for(const [x,z] of [[-.65,-.6],[-.65,.6],[.65,-.6],[.65,.6]]){const w=cyl(0.16,0.16,0.14,black,x,0.16,z,agv);w.rotation.x=Math.PI/2}
+const beacon=new THREE.Mesh(new THREE.SphereGeometry(0.11,12,10),new THREE.MeshStandardMaterial({color:0xff9a2e,emissive:0xff7a00,emissiveIntensity:.8}));
+beacon.position.set(-0.75,0.68,0.45); agv.add(beacon);
+const agvTag=label('AGV · agvfleet',{size:0.42,sub:'executor w_agv'}); agvTag.position.set(0,0.4,0); agvTag.center.set(1.15,0.5); agv.add(agvTag);
+
+/* ---------- MES, QMS ---------- */
+function terminal(x,z,name,sub,col){
+  const g=new THREE.Group(); g.position.set(x,0,z); scene.add(g);
+  box(1.6,2.6,1.0,M(0x3a4246),0,1.3,0,g);
+  const scr=box(1.2,0.8,0.04,new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:.35}),0,1.9,0.52,g);
+  for(let i=0;i<4;i++) box(1.3,0.05,0.02,M(0x6b777b),0,0.4+i*0.25,0.51,g);
+  const t=label(name,{size:0.6,sub}); t.position.set(0,3.5,0); g.add(t);
+  const s=label('',{size:0.44,mono:true}); s.position.set(0,2.75,0.9); s.visible=false; g.add(s);
+  return {g,scr,status:s,pos:V(x,2,z)};
+}
+const mes=terminal(4,-15,'MES','get-program',0x3b7dd8);
+const qms=terminal(11,-15,'QMS','evaluate / record',0x3aa36b);
+
+/* ---------- Arrowhead Local Cloud (floating) ---------- */
+const cloud=new THREE.Group(); cloud.position.set(-6,9.5,-15); scene.add(cloud);
+const plat=box(13,0.25,4.4,new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.75}),0,-0.6,0,cloud); plat.castShadow=false;
+const coreNames=[['Service Registry',0x6b777b],['Orchestrator',0x6b777b],['Authorization',0x6b777b],['Choreographer',0x2d6f9e],['session-context',0x8a6f4e]];
+const cores={};
+coreNames.forEach(([n,c],i)=>{const b=box(1.9,1.1,1.6,new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:0,roughness:.5}),-5+i*2.5,0.1,0,cloud);
+  b.castShadow=false; const t=label(n,{size:0.32}); t.position.set(-5+i*2.5,0.75,0); t.center.set(0.5,i%2?-0.9:0.1); cloud.add(t); cores[n]=b});
+const cloudTag=label('Arrowhead Local Cloud · forklift-plant',{size:0.55,color:'#2d6f9e'}); cloudTag.position.set(0,2.75,0); cloud.add(cloudTag);
+const CHOREO=()=>cores['Choreographer'].getWorldPosition(new THREE.Vector3());
+
+/* ---------- packets (service calls) ---------- */
+const packets=[];
+function packet(col){const m=new THREE.Mesh(new THREE.SphereGeometry(0.2,16,12),new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:.9}));
+  const trail=new THREE.Mesh(new THREE.TubeGeometry(new THREE.LineCurve3(V(0,0,0),V(0,1,0)),1,0.03,4),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.0}));
+  scene.add(m); scene.add(trail); m.visible=false; trail.visible=false; const p={m,trail,col}; packets.push(p); return p}
+function arc(a,b,lift=4){const mid=a.clone().add(b).multiplyScalar(.5); mid.y=Math.max(a.y,b.y)+lift; return new THREE.QuadraticBezierCurve3(a,mid,b)}
+function showPacket(p,a,b,x,lift){ if(x<=0||x>=1.15){p.m.visible=false;p.trail.visible=false;return}
+  const c=arc(a,b,lift); p.m.visible=x<1; p.m.position.copy(c.getPoint(clamp(x)));
+  p.trail.visible=true; p.trail.geometry.dispose(); p.trail.geometry=new THREE.TubeGeometry(c,40,0.035,5);
+  p.trail.material.opacity=0.55*(x<1?1:1-(x-1)/0.15) }
+const P=[0xe8890c,0x2d6f9e,0x3aa36b,0x8a4fd8].map(packet);
+const P2=[0xe8890c,0x2d6f9e,0x3aa36b].map(packet);
+
+/* ---------- recipe panel ---------- */
+const STEPS=[
+ ['provision','res','reserve','reserve-tool → toolcrib'],
+ ['provision','prog','program','get-program → MES'],
+ ['provision','move','move','transport-tool → w_agv'],
+ ['provision','cfg','configure','configure-tool → NR7'],
+ ['use','tight','tighten','tighten-fasteners → NR7'],
+ ['use','chk','evaluate','evaluate-tightening → QMS'],
+ ['use','rec','record','record-tightening → QMS'],
+ ['return','ret','back','transport-tool → w_agv'],
+ ['return','rel','release','release-tool → toolcrib'],
+];
+// [start, end] of each Step (seconds)
+const T={res:[14,17],prog:[14,16.5],move:[17,24],cfg:[24,27],tight:[27,36.5],chk:[36.5,39.5],rec:[36.5,39],ret:[39.5,46],rel:[46,48]};
+const stepsEl=document.getElementById('steps'); let lastAct=null; const rows={};
+for(const [a,id,name,svc] of STEPS){ if(a!==lastAct){const h=document.createElement('div');h.className='act';h.textContent='Action α_'+a;stepsEl.appendChild(h);lastAct=a}
+  const r=document.createElement('div'); r.className='st'; r.innerHTML=`<span class="d"></span><code>${id}</code><span class="s">${svc}</span>`; stepsEl.appendChild(r); rows[id]=r }
+
+/* ---------- captions ---------- */
+const CAPS=[
+ [0,5,'Three forklift assembly lines share <b>one nutrunner, NR7</b>, kept in the tool crib.'],
+ [5,13.5,'A line controller states its goal in plain language. The Translator drafts a Recipe, the Validator checks it, and the compiler turns it into a Choreographer plan.'],
+ [13.5,17,'Action provision: <b>reserve</b> NR7 (lease granted to L2) and fetch the <b>F30 program</b> from the MES, in parallel.'],
+ [17,24,'<b>move</b>: the Choreographer delegates transport-tool to the AGV Executor w_agv; the lease is renewed before every physical use.'],
+ [24,27,'<b>configure</b>: the program (8 bolts, 210 N·m) is loaded into NR7. Its inputs are ξ(prog) and ξ(res).'],
+ [27,36.5,'Action use: <b>tighten</b> the eight variant fasteners; measured torques become ξ(tight).'],
+ [36.5,39.5,'<b>evaluate</b> and <b>record</b> run in parallel at the QMS: result OK, traceability record stored.'],
+ [39.5,48,'Action return: the AGV brings NR7 <b>back</b> to the crib, then <b>release</b> frees the lease.'],
+ [48,53,'The crib grants the next queued request (L1). Tool-using Steps of different lines never overlap.'],
+ [53,58,'Intent → validated Recipe → Arrowhead orchestration requests, Step by Step.'],
+];
+const capEl=document.getElementById('cap'), intentEl=document.getElementById('intent'), pipeEl=document.getElementById('pipe'), recipeEl=document.getElementById('recipe');
+
+/* ---------- camera path ---------- */
+const CAM=[
+ [0,  V(30,24,34), V(-2,1,-1)],
+ [5,  V(16,23,33), V(2,4,-3)],
+ [12, V(12,21,31), V(0,4.2,-4)],
+ [16, V(-6,15,21), V(-13,1.5,-2)],
+ [21, V(-12,13,17), V(-10,0.5,0)],
+ [25, V(5,8,10),   V(-2,2.2,0.6)],
+ [28, V(4.2,7.6,7.2), V(-1.6,1.6,0.2)],
+ [36, V(3.4,7.0,6.6), V(-1.6,1.5,0.2)],
+ [39, V(12,10,12), V(5,3,-8)],
+ [43, V(-6,11,16), V(-10,1,1)],
+ [48, V(-14,12,18),V(-14,1.5,-2)],
+ [53, V(22,20,30), V(-3,1.5,-3)],
+ [58, V(30,24,34), V(-2,1,-1)],
+];
+function camAt(t){ let i=0; while(i<CAM.length-2&&t>CAM[i+1][0]) i++;
+  const [t0,p0,q0]=CAM[i],[t1,p1,q1]=CAM[i+1]; const x=ss(t0,t1,t);
+  return [p0.clone().lerp(p1,x), q0.clone().lerp(q1,x)] }
+
+/* ---------- AGV route ---------- */
+const st2=lines[2];
+const AGV_STOP=V(ST_X,0,2.6);
+const route=[V(CRIB.x+3.2,0,0),V(AISLE_X,0,0),V(AISLE_X,0,2.6),AGV_STOP];
+function along(pts,x){ const seg=[];let L=0;for(let i=0;i<pts.length-1;i++){const l=pts[i].distanceTo(pts[i+1]);seg.push(l);L+=l}
+  let d=x*L; for(let i=0;i<seg.length;i++){ if(d<=seg[i]||i===seg.length-1){const p=pts[i].clone().lerp(pts[i+1],clamp(d/seg[i]));const dir=pts[i+1].clone().sub(pts[i]);return [p,Math.atan2(-dir.z,dir.x)]} d-=seg[i]} }
+
+/* ---------- main state function ---------- */
+const BOLTS=st2.main.bolts;
+const greenM=M(0x3aa36b,{metalness:.4,roughness:.4}), boltM=BOLTS[0].material;
+const boltWorld=BOLTS.map(b=>b.getWorldPosition(new THREE.Vector3()));
+const TOOL_ON_AGV=y=>V(0,0.95+y,0);
+let lastBadge={};
+function setBadge(k,text,opts){ if(lastBadge[k]===text) return; lastBadge[k]=text; relabel(lines[k].badge,text,opts) }
+let lastLease='';
+function setLease(text,opts){ if(lastLease===text) return; lastLease=text; relabel(leaseTag,text,opts) }
+let lastTorque='';
+
+function renderAt(t){
+  t=((t%DUR)+DUR)%DUR;
+  /* camera */
+  if(!controls.enabled){const [p,q]=camAt(t); camera.position.copy(p); camera.lookAt(q); controls.target.copy(q)}
+
+  /* overlay */
+  intentEl.style.opacity=ss(5,6,t)*(1-ss(13,14,t)); intentEl.style.transform=`translateY(${(1-ss(5,6,t))*14}px)`;
+  pipeEl.style.opacity=ss(7,7.6,t)*(1-ss(13,14,t));
+  pipeEl.querySelectorAll('.p').forEach((e,i)=>e.classList.toggle('on',t>8+i*1.6));
+  recipeEl.style.opacity=ss(13.4,14.2,t);
+  const cap=CAPS.find(c=>t>=c[0]&&t<c[1]); const html=cap?cap[2]:'';
+  if(capEl.dataset.h!==html){capEl.innerHTML=html;capEl.dataset.h=html}
+  capEl.style.opacity=html?1:0;
+  for(const id in T){const [a,b]=T[id]; rows[id].className='st'+(t>=b?' done':t>=a?' run':'')}
+
+  /* Local Cloud glow */
+  const pulse=0.5+0.5*Math.sin(t*6);
+  cores['Choreographer'].material.emissiveIntensity = (t>12.5&&t<48.5)?0.25+0.35*pulse:0.1;
+  cores['Orchestrator'].material.emissiveIntensity = (t>12.5&&t<48.5)?0.15*pulse:0;
+  cores['session-context'].material.emissiveIntensity = (t>13&&t<48)?0.2:0;
+  cloud.position.y=9.5+Math.sin(t*0.8)*0.12;
+
+  /* line status */
+  const L2hold=t>=16&&t<48;
+  setBadge(2, t<12.5?'idle':t<16?'session started':t<48?'holds NR7':'done', {size:0.46,mono:true,color:t>=48?'#2f8f5b':'#1c2225'});
+  setBadge(1, t<15?'idle':t<49?'queued #1':'NR7 granted', {size:0.46,mono:true,color:t>=49?'#2f8f5b':'#b55d00'});
+  setBadge(3, t<15.5?'idle':'queued #2', {size:0.46,mono:true,color:t<15.5?'#1c2225':'#b55d00'});
+  lines[2].lamp.material.color.set(t<12.5?0x9aa3a6:t<48?0xe8890c:0x2f8f5b); lines[2].lamp.material.emissive.set(t<12.5?0:t<48?0x7a4200:0x0f4a2c);
+  lines[1].lamp.material.color.set(t<15?0x9aa3a6:t<49?0xf2b705:0x2f8f5b); lines[1].lamp.material.emissive.set(t<15?0:t<49?0x5a4300:0x0f4a2c);
+  lines[3].lamp.material.color.set(t<15.5?0x9aa3a6:0xf2b705); lines[3].lamp.material.emissive.set(t<15.5?0:0x5a4300);
+
+  /* crib */
+  setLease(t<16?'NR7 free':t<48?'lease r2 → L2':t<49?'released':'lease r1 → L1',{size:0.5,mono:true,color:(t>=16&&t<48)||t>=49?'#b55d00':'#2f8f5b'});
+  cribLamp.material.color.set((t>=16&&t<48)||t>=49?0xe8890c:0x3aa36b);
+  cribLamp.material.emissive.set((t>=16&&t<48)||t>=49?0x7a4200:0x0f4a2c);
+
+  /* AGV + tool */
+  let agvPos, agvRot, toolPos, toolOnAgv=true;
+  const home=V(CRIB.x+3.2,0,0);
+  if(t<17){agvPos=home.clone(); agvRot=0;}
+  else if(t<24){const [p,r]=along(route,ss(17.6,23.6,t)); agvPos=p; agvRot=r}
+  else if(t<39.5){agvPos=AGV_STOP.clone(); agvRot=0}
+  else if(t<46){const [p,r]=along([...route].reverse(),ss(40,45.6,t)); agvPos=p; agvRot=r}
+  else {agvPos=home.clone(); agvRot=Math.PI}
+  agv.position.copy(agvPos); agv.rotation.y=agvRot;
+  beacon.material.emissiveIntensity=((t>17&&t<24)||(t>39.5&&t<46))?0.4+0.8*pulse:0.3;
+
+  // tool position: crib stand → AGV (16.4–17.3) → gantry (24–27) → bolts → AGV (38.6–39.5) → crib stand (46–47)
+  const stand=CRIB.clone().add(V(0.9,0.98,0));
+  const onAgv=agvPos.clone().add(TOOL_ON_AGV(0));
+  const gantryHome=V(ST_X+0.15,3.2,0);
+  const boltP=i=>boltWorld[i].clone().add(V(0,0.62,0));
+  if(t<16.4) toolPos=stand;
+  else if(t<17.3){const x=ss(16.4,17.3,t); toolPos=stand.clone().lerp(onAgv,x); toolPos.y+=Math.sin(x*Math.PI)*0.9}
+  else if(t<24.4) toolPos=onAgv;
+  else if(t<26){const x=ss(24.4,26,t); toolPos=onAgv.clone().lerp(gantryHome,x)}
+  else if(t<27.2) toolPos=gantryHome;
+  else if(t<36.4){ const u=(t-27.2)/9.2*8; const i=Math.min(7,Math.floor(u)), f=u-i;
+    const from=i===0?gantryHome:boltP(i-1).add(V(0,0.5,0)), to=boltP(i);
+    if(f<0.3){const x=ss(0,0.3,f); toolPos=from.clone().lerp(to.clone().add(V(0,0.5,0)),x)}
+    else if(f<0.42){toolPos=to.clone().add(V(0,0.5*(1-ss(0.3,0.42,f)),0))}
+    else if(f<0.85){toolPos=to.clone()}
+    else {toolPos=to.clone().add(V(0,0.5*ss(0.85,1,f),0))}
+  }
+  else if(t<37.6){const x=ss(36.4,37.6,t); toolPos=boltP(7).add(V(0,0.5,0)).lerp(gantryHome,x)}
+  else if(t<38.6) toolPos=gantryHome;
+  else if(t<39.5){const x=ss(38.6,39.5,t); toolPos=gantryHome.clone().lerp(onAgv,x)}
+  else if(t<46) toolPos=onAgv;
+  else if(t<47){const x=ss(46,47,t); toolPos=onAgv.clone().lerp(stand,x); toolPos.y+=Math.sin(x*Math.PI)*0.9}
+  else toolPos=stand;
+  tool.position.copy(toolPos);
+  tool.rotation.y=(t>=17.3&&t<24.4)||(t>=39.5&&t<46)?agvRot:0;
+  // gantry rail follows tool x
+  st2.rail.position.x=(t>=24.4&&t<39.5)?clamp(toolPos.x,ST_X-1.4,ST_X+1.7):ST_X+0.15;
+
+  // configure glow, spindle spin
+  ring.material.emissiveIntensity=t>=24&&t<27?0.6+0.9*pulse:(t>=27&&t<36.5?0.5:0);
+  ring.material.color.set(t>=24&&t<36.5?0x5bd1ff:0x8fa0a6);
+  let tight=-1;
+  if(t>=27.2&&t<36.4){const u=(t-27.2)/9.2*8; const i=Math.min(7,Math.floor(u)), f=u-i; if(f>=0.42&&f<0.85){tight=i; socket.rotation.y=t*40}}
+  // bolts
+  BOLTS.forEach((b,i)=>{ const doneAt=27.2+(i+0.85)*9.2/8; b.material=(t>=doneAt&&t<53.5)?greenM:boltM; b.scale.y=(t>=doneAt&&t<53.5)?0.6:1 });
+  // torque readout
+  torqueTag.visible=t>=27.2&&t<36.6;
+  if(torqueTag.visible){ let txt;
+    if(tight>=0){const u=(t-27.2)/9.2*8, f=u-tight; const v=Math.round(210*ss(0.42,0.8,f)+ (f>0.8?[0.6,-1.1,0.9,0.2,-0.7,1.3,-0.4,0.5][tight]:0)); txt=`bolt ${tight+1}/8 · ${v} N·m`}
+    else { const done=BOLTS.filter((b,i)=>t>=27.2+(i+0.85)*9.2/8).length; txt=`bolt ${Math.min(8,done+1)}/8 · target 210 N·m`}
+    if(txt!==lastTorque){lastTorque=txt; relabel(torqueTag,txt,{size:0.42,mono:true,bg:'rgba(28,34,37,.9)',color:'#ffc14d',border:'#1c2225'})}
+  }
+
+  /* MES / QMS status */
+  mes.status.visible=t>=15.6&&t<27.5;
+  if(mes.status.visible && mes.status.userData.text!=='F30: 8 × 210 N·m') relabel(mes.status,'F30: 8 × 210 N·m',{size:0.44,mono:true});
+  qms.status.visible=t>=38&&t<53.5;
+  const qtxt=t<38.8?'evaluating…':'OK · record #1001';
+  if(qms.status.visible && qms.status.userData.text!==qtxt) relabel(qms.status,qtxt,{size:0.44,mono:true,color:t<38.8?'#1c2225':'#2f8f5b'});
+  mes.scr.material.emissiveIntensity=(t>=14&&t<16.5)?0.4+0.6*pulse:0.35;
+  qms.scr.material.emissiveIntensity=(t>=36.5&&t<39.5)?0.4+0.6*pulse:0.35;
+
+  /* service calls as packets */
+  const C=CHOREO(), cribTop=CRIB.clone().add(V(0,3.3,0)), st2Top=V(ST_X-3.4,2,-2.4), toolW=tool.position.clone().add(V(0,0.6,0));
+  const lc2=V(ST_X-3.4,1.9,-2.4);
+  // session start: line controller 2 → Choreographer
+  showPacket(P[0],lc2,C,(t-12.6)/1.2,3);
+  // res: Choreographer → crib ; prog: Choreographer → MES, MES → st2
+  showPacket(P[1],C,cribTop,(t-14.1)/1.3,3);
+  showPacket(P[2],C,mes.pos.clone().add(V(0,1.6,0)),(t-14.1)/1.1,2);
+  showPacket(P2[0],mes.pos.clone().add(V(0,1.6,0)),st2Top,(t-15.3)/1.1,3);
+  // move: Choreographer → AGV (delegated to w_agv)
+  if(t<23) showPacket(P[3],C,V(CRIB.x+3.2,1,0),(t-17)/1.2,3);
+  // cfg: MES program → tool
+  if(t>=23&&t<30) showPacket(P[3],mes.pos.clone().add(V(0,1.6,0)),toolW,(t-24.1)/1.3,3);
+  // chk/rec: st2 → QMS
+  showPacket(P2[1],V(ST_X,2.2,0),qms.pos.clone().add(V(0,1.6,0)),(t-36.6)/1.2,3);
+  showPacket(P2[2],C,qms.pos.clone().add(V(0,1.6,0)),(t-36.8)/1.1,2);
+  // ret: Choreographer → AGV ; rel: Choreographer → crib ; grant → L1
+  if(t>=30) showPacket(P[3],C,V(ST_X,1,2.6),(t-39.5)/1.2,3);
+  if(t>=30) showPacket(P[0],C,cribTop,(t-46.1)/1.1,3);
+  if(t>=30) showPacket(P[1],cribTop,V(ST_X-3.4,1.9,-10.4),(t-48.1)/1.2,3);
+  if(t<30) { /* P[1] used for res above */ }
+  if(t>=30&&t<44) P[2].m.visible=P[2].trail.visible=false;
+
+  renderer.render(scene,camera);
+}
+window.renderAt=renderAt;
+
+/* ---------- sizing ---------- */
+function resize(){const w=innerWidth,h=innerHeight; renderer.setSize(w,h); camera.aspect=w/h; camera.fov=w/h<1.2?58:38; camera.updateProjectionMatrix()}
+addEventListener('resize',resize); resize();
+
+/* ---------- playback ---------- */
+let playing=!CAPTURE, t0=performance.now(), tNow=0;
+const playB=document.getElementById('play'), scrub=document.getElementById('scrub'), tt=document.getElementById('tt'), freeB=document.getElementById('free');
+playB.onclick=()=>{playing=!playing; playB.textContent=playing?'Pause':'Play'; t0=performance.now()-tNow*1000};
+scrub.oninput=()=>{tNow=+scrub.value; t0=performance.now()-tNow*1000; if(!playing) renderAt(tNow)};
+freeB.onclick=()=>{controls.enabled=!controls.enabled; freeB.textContent=controls.enabled?'Follow camera':'Free camera'};
+function loop(){ if(playing){tNow=((performance.now()-t0)/1000)%DUR; scrub.value=tNow} tt.textContent=tNow.toFixed(1)+' s';
+  if(controls.enabled) controls.update(); renderAt(tNow); requestAnimationFrame(loop) }
+if(!CAPTURE) loop(); else { renderAt(0); window.READY=true }
+</script>
+</body>
+</html>

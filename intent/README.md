@@ -15,6 +15,12 @@ accept --Compiler--> ChoreographerPlanRequestDTO --compare--> ../forklift/plan.j
 
 Python 3 standard library only. The Validator and Compiler never call an LLM.
 
+## 3D illustration
+
+[`web/intent-3d.html`](../web/intent-3d.html) shows the I-tool run on a 3D model of the plant, and
+`web/media/intent-3d.mp4` is a 58 s video of it; both are embedded in `web/intent.html`. See [`3d/`](3d) for how the
+video is rendered.
+
 ## Try it
 
 ```

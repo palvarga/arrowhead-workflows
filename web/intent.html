@@ -56,6 +56,13 @@
   .note { color:var(--muted); font-size:.85rem; margin-top:6px; }
   pre { background:var(--code); border-radius:6px; padding:8px; font-size:.78rem; overflow-x:auto; margin:6px 0 0; }
   .empty { color:var(--muted); }
+  .viz { padding:0; overflow:hidden; }
+  .viz .head { padding:14px 18px 10px; }
+  .viz .tabs { display:flex; gap:6px; }
+  .viz .frame { position:relative; aspect-ratio:16/9; background:#dfe3dd; border-top:1px solid var(--line); }
+  .viz iframe, .viz video { position:absolute; inset:0; width:100%; height:100%; border:0; display:block; background:#dfe3dd; }
+  .viz .note { padding:8px 18px 12px; margin:0; }
+  .viz [hidden] { display:none; }
   footer { margin-top:28px; font-size:.9rem; color:var(--muted); }
 </style>
 </head>
@@ -67,12 +74,28 @@
     checks I1–I2 and V1–V9; accepted Recipes are compiled to a Choreographer plan, compared with the hand-authored
     <code>forklift/plan.json</code>, and executed in the kit. See <a href="forklift">the forklift simulation</a> for the execution itself.</p>
   <div class="flow"><span class="box">intent text</span>→<span class="box">Translator</span>→<span class="box">draft Recipe</span>→<span class="box">Validator I1–I2, V1–V9</span>→<span class="box">accept / revise / clarify / reject</span>→<span class="box">Compiler → plan.json</span>→<span class="box">kit dry run</span></div>
+  <section class="card viz" aria-labelledby="viz-h">
+    <div class="head"><h2 id="viz-h">The example in 3D</h2>
+      <div class="tabs" role="tablist"><button id="tab3d" class="on" role="tab" aria-selected="true">Interactive</button><button id="tabvid" role="tab" aria-selected="false">Video (58 s)</button></div></div>
+    <div class="frame"><iframe id="viz3d" src="intent-3d" title="Interactive 3D illustration of the shared-tool tightening example" loading="lazy" allowfullscreen></iframe>
+      <video id="vizvid" controls preload="none" poster="media/intent-3d-poster.jpg" hidden><source src="media/intent-3d.mp4" type="video/mp4"></video></div>
+    <p class="note">Intent I-tool from line controller 2, the accepted Recipe (3 Actions, 9 Steps) and its execution on the plant:
+      reserve ∥ program, move (AGV Executor w<sub>agv</sub>), configure, tighten, evaluate ∥ record, back, release; L1 and L3 queue for NR7 meanwhile.
+      <a href="intent-3d">Open full screen</a> · <a href="media/intent-3d.mp4" download>Download MP4</a> (1920×1080)</p>
+  </section>
   <div class="bar"><label for="run">Run</label><select id="run"></select><span class="meta" id="runmeta"></span></div>
   <div class="card note" id="runnote" hidden></div>
   <div id="list"></div>
   <footer>Source: <a href="https://github.com/palvarga/arrowhead-workflows/tree/main/intent">intent/</a> in
     github.com/palvarga/arrowhead-workflows · <a href="./">all examples</a></footer>
 </main>
+<script>
+{ const f=document.getElementById('viz3d'), v=document.getElementById('vizvid'), a=document.getElementById('tab3d'), b=document.getElementById('tabvid');
+  const show=vid=>{ f.hidden=vid; v.hidden=!vid; a.classList.toggle('on',!vid); b.classList.toggle('on',vid);
+    a.setAttribute('aria-selected',String(!vid)); b.setAttribute('aria-selected',String(vid));
+    if(vid){ f.dataset.src=f.src; f.src='about:blank'; } else { v.pause(); if(f.dataset.src) f.src=f.dataset.src; } };
+  a.onclick=()=>show(false); b.onclick=()=>show(true); }
+</script>
 <script src="intent-data.js"></script>
 <script>
 const RUNS = window.INTENT_RUNS || {};

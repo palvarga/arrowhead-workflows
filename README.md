@@ -14,7 +14,8 @@ providers with the Executor as requester.
 | `web/forklift.html` | Interactive simulation of the shared-tool delivery example in a forklift assembly plant (Sec. 8) |
 | `temperature-control/` | Plan, plant, Executors, setup script and offline dry run for Sec. 7 |
 | `forklift/` | Plan, plant, Executors, tool lease, setup script and offline dry run for Sec. 8 |
-| `web/intent.html` | Intent to Recipe: runs of the intent pipeline on the forklift example, round by round |
+| `web/intent.html` | Intent to Recipe: runs of the intent pipeline on the forklift example, round by round, with the 3D illustration |
+| `web/intent-3d.html`, `web/media/intent-3d.mp4` | 3D illustration of the forklift example (interactive Three.js page and 58 s video); sources in `intent/3d/` |
 | `intent/` | Intent-to-Recipe pipeline for the forklift example (Translator, Validator, Compiler), Worked Example II of the intent paper |
 | `duckcell/` | Duck Cell pages of the TDK 2026 report (A. Gavrilova), deployed separately as [ah-workflow-duckcell.vercel.app](https://ah-workflow-duckcell.vercel.app); see `duckcell/README.md` |
 
